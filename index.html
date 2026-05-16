@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Car Rental Booking Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181c25;
+      --card: #1e2330;
+      --border: #2a2f3e;
+      --accent: #f5a623;
+      --accent2: #4ade80;
+      --accent3: #60a5fa;
+      --danger: #f87171;
+      --text: #e8eaf0;
+      --muted: #7c8299;
+      --radius: 14px;
+      --shadow: 0 4px 32px rgba(0,0,0,0.45);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 400px; height: 160px;
+      background: radial-gradient(ellipse, rgba(245,166,35,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+      color: var(--text); margin-bottom: 6px;
+    }
+    .logo .icon { font-size: 26px; }
+    header p { color: var(--muted); font-size: 14px; font-weight: 400; }
+
+    /* ── Main layout ── */
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 16px 0; }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+      color: var(--muted); margin-bottom: 6px; text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245,166,35,0.12);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c8299' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; }
+
+    /* ── Availability status row ── */
+    .status-row {
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-row select { flex: 1; min-width: 180px; }
+    .status-badge {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.5px; white-space: nowrap;
+    }
+    .badge-available   { background: rgba(74,222,128,0.15); color: var(--accent2); border: 1px solid rgba(74,222,128,0.3); }
+    .badge-unavailable { background: rgba(248,113,113,0.15); color: var(--danger);  border: 1px solid rgba(248,113,113,0.3); }
+    .badge-confirm     { background: rgba(96,165,250,0.15);  color: var(--accent3); border: 1px solid rgba(96,165,250,0.3); }
+
+    /* ── Submit button ── */
+    .btn-generate {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #f5a623, #e8901a);
+      color: #0f1117; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 12px; cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(245,166,35,0.35);
+      margin-top: 4px;
+    }
+    .btn-generate:hover { opacity: 0.93; box-shadow: 0 6px 28px rgba(245,166,35,0.45); }
+    .btn-generate:active { transform: scale(0.99); }
+
+    /* ── Output section ── */
+    #output-section { display: none; }
+    #output-section.visible { display: block; }
+
+    /* ── Summary grid ── */
+    .summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .summary-item { background: var(--surface); border-radius: 10px; padding: 12px 14px; }
+    .summary-item .key { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .summary-item .val { font-size: 14px; font-weight: 500; color: var(--text); }
+    .summary-item.highlight .val { color: var(--accent); font-weight: 700; }
+
+    /* ── Message box ── */
+    .msg-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .msg-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .msg-label .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-green  { background: var(--accent2); }
+    .dot-yellow { background: var(--accent); }
+    .dot-blue   { background: var(--accent3); }
+
+    /* ── Copy button ── */
+    .btn-copy {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text);
+      transition: all 0.2s; margin-right: 8px; margin-bottom: 8px;
+    }
+    .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-copy.copied { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── Reset ── */
+    .btn-reset {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1.5px solid var(--border); background: transparent;
+      color: var(--muted); font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+    }
+
+    /* ── Fade-in animation ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.4s ease both; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1e2330; border: 1px solid var(--accent2);
+      color: var(--accent2); padding: 12px 24px; border-radius: 40px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.3px;
+      opacity: 0; transition: all 0.35s; pointer-events: none; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="icon">🚗</span> Car Rental Booking Assistant</div>
+  <p>Operator tool · Generate booking summaries & customer messages instantly</p>
+</header>
+
+<div class="container">
+
+  <!-- ── BOOKING FORM ── -->
+  <div class="card fade-up">
+    <div class="section-label">Customer Details</div>
+    <div class="form-grid">
+      <div>
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Ahmed Raza" />
+      </div>
+      <div>
+        <label>Phone Number</label>
+        <input type="tel" id="phone" placeholder="e.g. +92 300 1234567" />
+      </div>
+      <div>
+        <label>Pickup Date</label>
+        <input type="date" id="pickup" />
+      </div>
+      <div>
+        <label>Return Date</label>
+        <input type="date" id="return" />
+      </div>
+      <div>
+        <label>Car Type</label>
+        <select id="cartype">
+          <option value="">Select car type…</option>
+          <option value="Economy">🚘 Economy</option>
+          <option value="SUV">🚙 SUV</option>
+          <option value="Luxury">🏎️ Luxury</option>
+          <option value="Van">🚐 Van</option>
+        </select>
+      </div>
+      <div>
+        <label>Pickup Location</label>
+        <input type="text" id="location" placeholder="e.g. Lahore Airport" />
+      </div>
+      <div class="full">
+        <label>Special Requests (optional)</label>
+        <textarea id="special" placeholder="e.g. Child seat needed, GPS required, early morning pickup…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AVAILABILITY ── -->
+  <div class="card fade-up" style="animation-delay:0.08s">
+    <div class="section-label">Availability Status</div>
+    <div class="status-row">
+      <select id="status" onchange="updateBadge()">
+        <option value="available">✅ Available</option>
+        <option value="unavailable">❌ Not Available</option>
+        <option value="confirm">🔍 Need to Confirm</option>
+      </select>
+      <span class="status-badge badge-available" id="statusBadge">Available</span>
+    </div>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">⚡ Generate Booking Summary & Messages</button>
+
+  <!-- ── OUTPUT ── -->
+  <div id="output-section">
+    <div class="divider"></div>
+
+    <!-- Booking Summary -->
+    <div class="section-label" style="margin-top:8px">Booking Summary</div>
+    <div class="card fade-up">
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+
+    <!-- WhatsApp Message -->
+    <div class="section-label">WhatsApp Customer Message</div>
+    <div class="card fade-up" style="animation-delay:0.05s">
+      <div class="msg-label"><span class="dot dot-green"></span> Message to send to customer</div>
+      <div class="msg-box" id="waMsg"></div>
+      <button class="btn-copy" onclick="copyText('waMsg', this)">📋 Copy Message</button>
+    </div>
+
+    <!-- Internal Note -->
+    <div class="section-label">Internal Operator Note</div>
+    <div class="card fade-up" style="animation-delay:0.10s">
+      <div class="msg-label"><span class="dot dot-yellow"></span> For your team / records</div>
+      <div class="msg-box" id="internalNote"></div>
+      <button class="btn-copy" onclick="copyText('internalNote', this)">📋 Copy Note</button>
+      <button class="btn-reset" onclick="resetForm()">🔄 New Booking</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast">✓ Copied to clipboard!</div>
+
+<script>
+  // ── Badge update ──
+  function updateBadge() {
+    const s = document.getElementById('status').value;
+    const b = document.getElementById('statusBadge');
+    const map = {
+      available:   ['Available',        'badge-available'],
+      unavailable: ['Not Available',    'badge-unavailable'],
+      confirm:     ['Need to Confirm',  'badge-confirm'],
+    };
+    b.textContent = map[s][0];
+    b.className = 'status-badge ' + map[s][1];
+  }
+
+  // ── Format date ──
+  function fmtDate(d) {
+    if (!d) return '—';
+    const [y, m, day] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+  }
+
+  // ── Days calc ──
+  function calcDays(p, r) {
+    if (!p || !r) return null;
+    const diff = (new Date(r) - new Date(p)) / (1000*60*60*24);
+    return diff > 0 ? diff : null;
+  }
+
+  // ── Validate ──
+  function validate() {
+    const fields = [
+      {id:'name',     label:'Full Name'},
+      {id:'phone',    label:'Phone Number'},
+      {id:'pickup',   label:'Pickup Date'},
+      {id:'return',   label:'Return Date'},
+      {id:'cartype',  label:'Car Type'},
+      {id:'location', label:'Pickup Location'},
+    ];
+    for (const f of fields) {
+      if (!document.getElementById(f.id).value.trim()) {
+        alert(`Please fill in: ${f.label}`);
+        document.getElementById(f.id).focus();
+        return false;
+      }
+    }
+    const p = document.getElementById('pickup').value;
+    const r = document.getElementById('return').value;
+    if (new Date(r) <= new Date(p)) {
+      alert('Return date must be after the pickup date.');
+      return false;
+    }
+    return true;
+  }
+
+  // ── Main generate ──
+  function generate() {
+    if (!validate()) return;
+
+    const name     = document.getElementById('name').value.trim();
+    const phone    = document.getElementById('phone').value.trim();
+    const pickup   = document.getElementById('pickup').value;
+    const ret      = document.getElementById('return').value;
+    const cartype  = document.getElementById('cartype').value;
+    const location = document.getElementById('location').value.trim();
+    const special  = document.getElementById('special').value.trim();
+    const status   = document.getElementById('status').value;
+    const days     = calcDays(pickup, ret);
+    const refNum   = 'BK-' + Date.now().toString().slice(-6);
+
+    // ── Summary grid ──
+    const summaryData = [
+      {key:'Booking Ref', val: refNum, hi: true},
+      {key:'Customer',    val: name},
+      {key:'Phone',       val: phone},
+      {key:'Car Type',    val: cartype},
+      {key:'Pickup Date', val: fmtDate(pickup)},
+      {key:'Return Date', val: fmtDate(ret)},
+      {key:'Duration',    val: days ? `${days} day${days>1?'s':''}` : '—', hi: true},
+      {key:'Location',    val: location},
+      {key:'Special Req', val: special || 'None'},
+      {key:'Status',      val: status === 'available' ? '✅ Available' : status === 'unavailable' ? '❌ Not Available' : '🔍 Need to Confirm'},
+    ];
+
+    const grid = document.getElementById('summaryGrid');
+    grid.innerHTML = summaryData.map(i =>
+      `<div class="summary-item${i.hi?' highlight':''}">
+        <div class="key">${i.key}</div>
+        <div class="val">${i.val}</div>
+      </div>`
+    ).join('');
+
+    // ── WhatsApp message ──
+    let waText = '';
+    const greeting = `Hello ${name.split(' ')[0]} 👋,\n\nThank you for reaching out to us!\n\nHere is a summary of your booking request:\n\n`;
+    const details =
+      `📋 *Booking Reference:* ${refNum}\n` +
+      `🚗 *Car Type:* ${cartype}\n` +
+      `📍 *Pickup Location:* ${location}\n` +
+      `📅 *Pickup Date:* ${fmtDate(pickup)}\n` +
+      `📅 *Return Date:* ${fmtDate(ret)}\n` +
+      (days ? `⏱️ *Duration:* ${days} day${days>1?'s':''}\n` : '') +
+      (special ? `📝 *Special Request:* ${special}\n` : '') +
+      '\n';
+
+    if (status === 'available') {
+      waText = greeting + details +
+        `✅ *Great news!* Your requested ${cartype} is *available* for the selected dates.\n\n` +
+        `To confirm your booking, we kindly request the following:\n` +
+        `1️⃣ A copy of your *National ID / Passport*\n` +
+        `2️⃣ A copy of your *valid Driving License*\n\n` +
+        `Once we receive these, your booking will be confirmed immediately.\n\n` +
+        `If you have any questions, feel free to reply to this message. We look forward to serving you! 🚗\n\n` +
+        `Warm regards,\n*Car Rental Team*`;
+    } else if (status === 'unavailable') {
+      waText = greeting + details +
+        `❌ We regret to inform you that the *${cartype}* is currently *unavailable* for your selected dates.\n\n` +
+        `However, we would love to help you find an alternative! Here are some options we may have available:\n` +
+        `• A similar vehicle from our fleet\n` +
+        `• A nearby pickup location with availability\n` +
+        `• Adjusted pickup/return dates\n\n` +
+        `Please reply to this message or call us and we will do our best to find the perfect solution for you. 🙏\n\n` +
+        `Warm regards,\n*Car Rental Team*`;
+    } else {
+      waText = greeting + details +
+        `🔍 Thank you for your patience! We are currently *checking availability* for the ${cartype} on your requested dates.\n\n` +
+        `Our team will get back to you *within the next few hours* with a confirmation.\n\n` +
+        `In the meantime, if you have any urgent queries, please don't hesitate to contact us directly.\n\n` +
+        `We appreciate your interest and will do our best to accommodate your request! 😊\n\n` +
+        `Warm regards,\n*Car Rental Team*`;
+    }
+
+    document.getElementById('waMsg').textContent = waText;
+
+    // ── Internal note ──
+    const statusLabel = status === 'available' ? 'AVAILABLE — Awaiting ID/License from customer'
+                      : status === 'unavailable' ? 'NOT AVAILABLE — Offer alternatives'
+                      : 'PENDING — Team to confirm availability';
+
+    const internalText =
+      `=== INTERNAL BOOKING NOTE ===\n` +
+      `Ref:       ${refNum}\n` +
+      `Date:      ${new Date().toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'short'})}\n` +
+      `---\n` +
+      `Customer:  ${name}\n` +
+      `Phone:     ${phone}\n` +
+      `Car:       ${cartype}\n` +
+      `Pickup:    ${fmtDate(pickup)} — ${location}\n` +
+      `Return:    ${fmtDate(ret)}\n` +
+      `Duration:  ${days ? days + ' day(s)' : 'N/A'}\n` +
+      `Special:   ${special || 'None'}\n` +
+      `---\n` +
+      `STATUS:    ${statusLabel}\n` +
+      `===========================`;
+
+    document.getElementById('internalNote').textContent = internalText;
+
+    // ── Show output ──
+    const out = document.getElementById('output-section');
+    out.classList.add('visible');
+    setTimeout(() => out.scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  }
+
+  // ── Copy ──
+  function copyText(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      showToast();
+      setTimeout(() => {
+        btn.textContent = '📋 Copy ' + (id === 'waMsg' ? 'Message' : 'Note');
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Reset ──
+  function resetForm() {
+    document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+    document.getElementById('cartype').value = '';
+    document.getElementById('status').value = 'available';
+    updateBadge();
+    document.getElementById('output-section').classList.remove('visible');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  // Set today as min date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('pickup').min = today;
+  document.getElementById('return').min = today;
+  document.getElementById('pickup').addEventListener('change', function() {
+    document.getElementById('return').min = this.value;
+  });
+</script>
+</body>
+</html>
